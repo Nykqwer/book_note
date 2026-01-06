@@ -2,6 +2,10 @@ import express from "express";
 import bodyParser from "body-parser";
 import axios from "axios";
 import pg from "pg";
+import env from "dotenv";
+
+
+env.config();
 
 const app = express();
 const port = 3000;
@@ -11,11 +15,11 @@ app.use(bodyParser.urlencoded({extended: true}));
 
 
 const db = new pg.Client({
-  user: "postgres",
-  host: "localhost",
-  database: "books",
-  password: "password123",
-  port:5432,
+  user: process.env.DB_USER,
+  host: process.env.DB_HOST,
+  database: process.env.DB_NAME,
+  password: process.env.DB_PASS,
+  port:process.env.DB_PORT,
 })
 
 db.connect();
