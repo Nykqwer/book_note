@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>book note</title>
+    <link rel="stylesheet" href="/styles/main.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@100..900&display=swap" rel="stylesheet">
+</head>
+<body>
+     <header>
+        <div class="nav">
+            <div class="head-left-content">
+                
+                <img src="/assets/cat.jpg" alt="">
+            
+                     <h1>A <br> Book Worth Sharing</h1>
+            </div>
+            <div>
+                <div class="head-right-content">
+                    <form action="/add" method="post">
+                    <div>
+                        <h5>Enter ISBN of the book & rating</h5>
+                          <input type="text" name="isbn"  placeholder="Enter ISBN No.">
+                             <input type="text" name="rate"  placeholder="rate 1-10">
+                             <button class="add btn btn-warning" type="submit">add</button>
+                    </div>
+                  
+                    </form>
+                </div>
+            </div>
+        </div>
+     </header>
+     <main>
+        <div class="container">
+            <%  if (descriptions && descriptions.length > 0) {%>
+<form action="/" method="get" id="sortForm">
+  <div class="dropdown">
+    <button class="btn dropdown-toggle" type="button" id="sortDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+      Sort By
+    </button>
+    <ul class="dropdown-menu" aria-labelledby="sortDropdown">
+      <li><a class="dropdown-item" href="#" data-value="best">Best</a></li>
+      <li><a class="dropdown-item" href="#" data-value="recent">Recent</a></li>
+    </ul>
+  </div>
+
+  <input type="hidden" name="sort" id="sortInput" value="">
+</form>
+            <div class="wrapper">
+                <% descriptions.forEach(book => { %>
+                         
+                <div class="book-content">
+                    <div class="left-content">
+                        <div class="left-wrapper">
+                            <div class="book-cover-container">
+                               <img src="https://covers.openlibrary.org/b/isbn/<%= book.isbn %>-M.jpg" alt="Book Cover">
+
+                            </div>
+                            <div>
+                                <button class="btn btn-warning">view</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="v-line">
+                        <div>
+                          
+                        </div>
+                    </div>
+                    <div class="right-content">
+                        <form action="/delete" method="post">
+                            <input type="text" name="id" value="<%= book.id %>" hidden>
+                         <button class="btn-cont" name="delete" type="submit"> <span class="btn-close" ></span></button>
+                          </form>
+                        <div class="right-wrapper">
+                        <div class="title">
+                            <h4><%= book.title %></h4>
+                        </div>
+              
+                            
+                        <form action="/edit" method="post">
+                                 <input type="text" name="id" value="<%= book.id %>" hidden>
+                        <div class="date-read-rating">
+                            Date read: <%= book.date %>.  I recommend it: 
+                            <input type="text"  id="rateInput-<%= book.id %>" name="updatedRate" value="<%= book.rate %>" autocomplete="off"  readonly> 
+                            <span style="margin-left: -6px;" readonly>/10</span >
+
+
+                                <span id="iconContainer-<%= book.id %>" style="margin-left: 3px;" onclick="enableEdit('<%= book.id %>')">
+                                    <i class="bi bi-pen"></i>
+                                </span> 
+            
+                        </div>
+                 
+                     </form>
+                        <div class="description">
+                            <%= book.description %>
+                
+                        </div>
+
+                        </div>
+                    </div>
+                </div>
+ 
+ <% }); %>
+            </div>
+            <%} else {%>
+                <div class="no-data">
+                    <div>
+                        There's no current books save <img src="/assets/cat-cry.png" alt="">
+                    </div>
+                </div>
+             <% } %>
+        </div>
+
+     </main>
+     <footer>
+
+     </footer>   
+
+   
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+ <script>
+function enableEdit(id) {
+  const input = document.getElementById(`rateInput-${id}`);
+  const iconContainer = document.getElementById(`iconContainer-${id}`);
+
+  input.removeAttribute('readonly');
+  input.focus();
+
+  // Remove onclick to prevent re-trigger
+  iconContainer.onclick = null;
+
+  iconContainer.innerHTML = `
+    <button type="submit" class="edit p-0">
+      <i class="bi bi-check"></i>
+    </button>
+  `;
+}
+
+
+
+
+ document.querySelectorAll('.dropdown-item').forEach(item => {
+    item.addEventListener('click', e => {
+      e.preventDefault(); // prevent link navigation
+      const value = item.getAttribute('data-value');
+      document.getElementById('sortInput').value = value;
+      document.getElementById('sortForm').submit(); // submit the form
+    });
+  });
+</script>
+    
+</body>
+</html>
